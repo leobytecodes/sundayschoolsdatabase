@@ -75,6 +75,7 @@ tfoot td{color:var(--muted);font-size:.85em;text-align:center}
 <div class="row seg" id="tabs" style="margin-bottom:12px"><button data-v="list">👥 المخدومين</button><button data-v="att">📋 الغياب</button></div>
 <div class="bar"><input id="q" placeholder="🔍 ابحث بالاسم أو المدرسة أو التليفون"><select id="cf" style="width:auto;min-width:130px"></select><span id="cnt"></span></div>
 <div id="out"></div>
+<footer style="margin-top:28px;padding:14px 0;text-align:center;color:var(--muted);font-size:.85em;border-top:1px solid var(--border)">من صنع: كاراس ريمون - كنيسة مارجرجس بأسيوط وكنيسة القديسة دميانة</footer>
 </div>
 
 <div class="ov" id="form"><div class="modal">
@@ -83,7 +84,7 @@ tfoot td{color:var(--muted);font-size:.85em;text-align:center}
   <label>تاريخ الميلاد</label><input id="fb" type="date">
   <label>رقم التليفون</label><input id="fp" type="tel" inputmode="tel">
   <label>المدرسة</label><input id="fs" placeholder="اسم المدرسة">
-  <label>الفصل</label><input id="fc" list="cls" placeholder="مثال: تانية ابتدائي"><datalist id="cls"></datalist>
+  <label>الصف الدراسي</label><input id="fc" list="cls" placeholder="مثال: تانية ابتدائي"><datalist id="cls"></datalist>
   <label>الصورة (اختياري)</label>
   <div class="row"><div class="av" id="pv">👤</div><input type="file" id="ff" accept="image/*" style="flex:1"><button id="rm" onclick="rmPhoto()" type="button">إزالة</button></div>
   <div class="row end"><button class="primary" onclick="save()">حفظ</button><button onclick="hide('form')">إلغاء</button></div>
@@ -113,7 +114,7 @@ const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('مساحة التخزين ممتلئة، جرّب صور أصغر أو احفظ نسخة احتياطية.')}}};
 const DEF={title:'مدارس الأحد',accent:'#2f6fed',theme:'auto',view:'table',fs:16,r:12,cols:{photo:1,cls:1,age:1,birth:1,phone:1,school:1}};
-const COLN={photo:'الصورة',cls:'الفصل',age:'السن',birth:'تاريخ الميلاد',phone:'التليفون',school:'المدرسة'};
+const COLN={photo:'الصورة',cls:'الصف الدراسي',age:'السن',birth:'تاريخ الميلاد',phone:'التليفون',school:'المدرسة'};
 let S=Object.assign({},DEF,LS.get('sd_settings',{}));S.cols=Object.assign({},DEF.cols,S.cols);
 let D=LS.get('sd_data',[]);let editId=null,photo='';let A=LS.get('sd_att',{dates:[],marks:{}});let tab='list';let CF='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,7 +147,7 @@ const old=document.querySelector('.tw'),sl=old?old.scrollLeft:0;
 syncCls();const L=filt();
 $('cnt').textContent=L.length+' مخدوم';
 const dt=A.dates;
-let h='<h2 style="margin:0 0 10px;font-size:1.15em">'+(CF==='__none'?'بدون فصل':CF?'📚 '+esc(CF):'كل الفصول')+'</h2><div class="row" style="margin-bottom:10px"><input type="date" id="nd" value="'+sunday()+'" style="width:auto"><button class="primary" onclick="addDate()">+ إضافة يوم</button>'+(dt.length?'<select style="width:auto" onchange="if(this.value)delDate(this.value)"><option value="">🗑 حذف يوم…</option>'+dt.map(d=>'<option value="'+d+'">'+sd(d)+'</option>').join('')+'</select><button onclick="clearDates()">🗑 مسح كل الأيام</button>':'')+'<span style="color:var(--muted);font-size:.85em">اضغط على الخانة: ✓ حاضر ← ✗ غائب ← فاضي</span></div>';
+let h='<h2 style="margin:0 0 10px;font-size:1.15em">'+(CF==='__none'?'بدون صف دراسي':CF?'📚 '+esc(CF):'الجميع')+'</h2><div class="row" style="margin-bottom:10px"><input type="date" id="nd" value="'+sunday()+'" style="width:auto"><button class="primary" onclick="addDate()">+ إضافة يوم</button>'+(dt.length?'<select style="width:auto" onchange="if(this.value)delDate(this.value)"><option value="">🗑 حذف يوم…</option>'+dt.map(d=>'<option value="'+d+'">'+sd(d)+'</option>').join('')+'</select><button onclick="clearDates()">🗑 مسح كل الأيام</button>':'')+'<span style="color:var(--muted);font-size:.85em">اضغط على الخانة: ✓ حاضر ← ✗ غائب ← فاضي</span></div>';
 if(!L.length){$('out').innerHTML=h+'<div class="empty">'+(D.length?'لا توجد نتائج':'أضف مخدومين وهيظهروا هنا تلقائي')+'</div>';return}
 h+='<div class="tw"><table><thead><tr><th class="stk">الاسم</th>'+dt.map(d=>`<th style="text-align:center" title="${d}">${sd(d)}<br><button class="x" onclick="delDate('${d}')">✕</button></th>`).join('')+'<th>حضور</th><th>غياب</th></tr></thead><tbody>';
 h+=L.map(x=>{let pr=0,ab=0;const cells=dt.map(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++;return `<td class="mk${v===undefined?'':' m'+v}" onclick="mark('${d}','${x.id}')">${v===1?'✓':v===0?'✗':''}</td>`}).join('');return `<tr><td class="stk"><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button>${!CF&&x.cls?`<br><small style="color:var(--muted)">${esc(x.cls)}</small>`:''}</td>${cells}<td style="text-align:center">${pr}</td><td style="text-align:center;color:#d33">${ab}</td></tr>`}).join('');
@@ -154,12 +155,12 @@ h+='</tbody><tfoot><tr><td class="stk">الحاضرين</td>'+dt.map(d=>`<td>${L
 $('out').innerHTML=h;const nw=document.querySelector('.tw');if(nw)nw.scrollLeft=sl}
 function filt(){const q=$('q').value.trim().toLowerCase();return D.filter(x=>(!CF||(CF==='__none'?!x.cls:x.cls===CF))&&(!q||[x.name,x.school,x.phone,x.cls].join(' ').toLowerCase().includes(q)))}
 function classes(){return [...new Set(D.map(x=>x.cls).filter(Boolean))].sort()}
-function syncCls(){const cs=classes();if(CF&&CF!=='__none'&&!cs.includes(CF))CF='';$('cf').innerHTML='<option value="">كل الفصول</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__none">بدون فصل</option>';$('cf').value=CF;$('cls').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('')}
+function syncCls(){const cs=classes();if(CF&&CF!=='__none'&&!cs.includes(CF))CF='';$('cf').innerHTML='<option value="">الجميع</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__none">بدون صف دراسي</option>';$('cf').value=CF;$('cls').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('')}
 function clearDates(){ask('مسح كل الأيام وبيانات الحضور؟',()=>{A={dates:[],marks:{}};LS.set('sd_att',A);renderAtt()})}
 function showInfo(id){const x=D.find(d=>d.id===id);if(!x)return;
 let pr=0,ab=0;A.dates.forEach(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++});
 const row=(l,v)=>v?`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${l}</span><b>${v}</b></div>`:'';
-$('infoBody').innerHTML=`<div style="text-align:center">${av(x.photo,x.name).replace('class="av"','class="av" style="width:96px;height:96px;margin:0 auto 8px;font-size:2em"')}<h2 style="margin:0 0 8px">${esc(x.name)}</h2></div>`+row('الفصل',esc(x.cls))+row('السن',x.birth?age(x.birth)+' سنة':'')+row('تاريخ الميلاد',fmt(x.birth))+row('التليفون',x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:'')+row('المدرسة',esc(x.school))+row('حضور / غياب',A.dates.length?pr+' / '+ab:'')+`<div class="row end"><button class="primary" onclick="hide('info');openForm('${x.id}')">تعديل</button><button onclick="hide('info')">إغلاق</button></div>`;show('info')}
+$('infoBody').innerHTML=`<div style="text-align:center">${av(x.photo,x.name).replace('class="av"','class="av" style="width:96px;height:96px;margin:0 auto 8px;font-size:2em"')}<h2 style="margin:0 0 8px">${esc(x.name)}</h2></div>`+row('الصف الدراسي',esc(x.cls))+row('السن',x.birth?age(x.birth)+' سنة':'')+row('تاريخ الميلاد',fmt(x.birth))+row('التليفون',x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:'')+row('المدرسة',esc(x.school))+row('حضور / غياب',A.dates.length?pr+' / '+ab:'')+`<div class="row end"><button class="primary" onclick="hide('info');openForm('${x.id}')">تعديل</button><button onclick="hide('info')">إغلاق</button></div>`;show('info')}
 let _t;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(_t);_t=setTimeout(()=>t.style.opacity=0,2600)}
 function ask(msg,fn){$('cfmMsg').textContent=msg;$('cfmOk').onclick=()=>{hide('cfm');fn()};show('cfm')}
 function setPv(){$('pv').innerHTML=photo?`<img class="av" id="pvi" src="${photo}" style="width:70px;height:70px">`:'👤';$('rm').style.display=photo?'':'none'}
