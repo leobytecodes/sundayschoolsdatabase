@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قاعدة بيانات مدارس الأحد</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--text:#1d2433;--muted:#6b7385;--border:#dfe3ec;--accent:#2f6fed;--r:12px;--fs:16px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222d;--text:#eceff6;--muted:#9aa3b8;--border:#303646}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e222d;--text:#eceff6;--muted:#9aa3b8;--border:#303646}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:var(--fs)}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{margin:0;font-size:1.5em;color:var(--accent)}
+#ttl{cursor:text;border-radius:8px;padding:2px 8px;outline:none;min-width:80px}
+#ttl:hover,#ttl:focus{background:var(--card);box-shadow:0 0 0 1px var(--border)}
+#ttl::after{content:" ✎";font-size:.55em;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 14px;border-radius:var(--r);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.danger{color:#d33}
+input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:calc(var(--r) - 3px);background:var(--bg);color:var(--text)}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.bar span{color:var(--muted);white-space:nowrap}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.85em}
+tr:last-child td{border-bottom:0}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.card .av{width:80px;height:80px;margin:0 auto 8px;font-size:1.6em}
+.card h3{margin:4px 0 8px;font-size:1.05em}
+.card p{margin:3px 0;color:var(--muted);font-size:.92em}
+.acts{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.acts button{padding:4px 10px;font-size:.85em}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:var(--r);padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 12px;font-size:1.2em}
+label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.9em}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-start;margin-top:16px}
+.chk{display:flex;gap:6px;align-items:center;margin:0 10px 0 0;color:var(--text)}
+.chk input{width:auto}
+input[type=color]{width:56px;height:38px;padding:2px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#pv{width:70px;height:70px}
+.stk{position:sticky;right:0;background:var(--card);z-index:1}
+.mk{text-align:center;cursor:pointer;user-select:none;font-weight:700;min-width:64px}
+.m1{background:rgba(40,170,90,.18);color:#1f9d55}
+.m0{background:rgba(220,60,60,.18);color:#d33}
+.x{padding:0 6px;font-size:.95em;border:0;background:none;color:#d33}
+.ib{width:22px;height:22px;padding:0;border-radius:50%;font-size:.8em;font-style:italic;font-weight:700;font-family:Georgia,serif;color:var(--accent);border-color:var(--accent);line-height:1;vertical-align:middle}
+tfoot td{color:var(--muted);font-size:.85em;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="ttl" contenteditable="true" spellcheck="false" title="اضغط لكتابة اسم الفصل">مدارس الأحد</h1>
+  <div class="btns">
+    <button class="primary" onclick="openForm()">+ إضافة مخدوم</button>
+    <button onclick="show('set')">⚙ تخصيص</button>
+    <button onclick="exportJSON()">⬇ نسخة احتياطية</button>
+    <button onclick="document.getElementById('imp').click()">⬆ استيراد</button>
+    <input type="file" id="imp" accept=".json" hidden>
+  </div>
+</header>
+<div class="row seg" id="tabs" style="margin-bottom:12px"><button data-v="list">👥 المخدومين</button><button data-v="att">📋 الغياب</button></div>
+<div class="bar"><input id="q" placeholder="🔍 ابحث بالاسم أو المدرسة أو التليفون"><select id="cf" style="width:auto;min-width:130px"></select><span id="cnt"></span></div>
+<div id="out"></div>
+</div>
+
+<div class="ov" id="form"><div class="modal">
+  <h2 id="fh">إضافة مخدوم</h2>
+  <label>الاسم ثلاثي *</label><input id="fn" placeholder="مثال: مينا جورج سمير">
+  <label>تاريخ الميلاد</label><input id="fb" type="date">
+  <label>رقم التليفون</label><input id="fp" type="tel" inputmode="tel">
+  <label>المدرسة</label><input id="fs" placeholder="اسم المدرسة">
+  <label>الفصل</label><input id="fc" list="cls" placeholder="مثال: تانية ابتدائي"><datalist id="cls"></datalist>
+  <label>الصورة (اختياري)</label>
+  <div class="row"><div class="av" id="pv">👤</div><input type="file" id="ff" accept="image/*" style="flex:1"><button id="rm" onclick="rmPhoto()" type="button">إزالة</button></div>
+  <div class="row end"><button class="primary" onclick="save()">حفظ</button><button onclick="hide('form')">إلغاء</button></div>
+</div></div>
+
+<div class="ov" id="cfm"><div class="modal" style="max-width:340px"><p id="cfmMsg" style="margin:0 0 4px;font-weight:600"></p><div class="row end"><button class="danger" id="cfmOk">نعم</button><button onclick="hide('cfm')">إلغاء</button></div></div></div>
+<div id="toast" style="position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40"></div>
+<div class="ov" id="info"><div class="modal" id="infoBody"></div></div>
+
+<div class="ov" id="set"><div class="modal">
+  <h2>تخصيص الشكل</h2>
+  <label>عنوان الصفحة</label><input id="s_t">
+  <label>اللون الرئيسي</label><input type="color" id="s_c">
+  <label>المظهر</label>
+  <div class="row seg" id="s_th"><button data-v="auto">تلقائي</button><button data-v="light">فاتح</button><button data-v="dark">داكن</button></div>
+  <label>طريقة العرض</label>
+  <div class="row seg" id="s_v"><button data-v="table">جدول</button><button data-v="cards">كروت</button></div>
+  <label>حجم الخط</label><input type="range" id="s_f" min="13" max="22">
+  <label>استدارة الحواف</label><input type="range" id="s_r" min="0" max="24">
+  <label>الأعمدة الظاهرة</label>
+  <div class="row" id="s_cols"></div>
+  <div class="row end"><button class="primary" onclick="hide('set')">تم</button><button onclick="resetSet()">استرجاع الافتراضي</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('مساحة التخزين ممتلئة، جرّب صور أصغر أو احفظ نسخة احتياطية.')}}};
+const DEF={title:'مدارس الأحد',accent:'#2f6fed',theme:'auto',view:'table',fs:16,r:12,cols:{photo:1,cls:1,age:1,birth:1,phone:1,school:1}};
+const COLN={photo:'الصورة',cls:'الفصل',age:'السن',birth:'تاريخ الميلاد',phone:'التليفون',school:'المدرسة'};
+let S=Object.assign({},DEF,LS.get('sd_settings',{}));S.cols=Object.assign({},DEF.cols,S.cols);
+let D=LS.get('sd_data',[]);let editId=null,photo='';let A=LS.get('sd_att',{dates:[],marks:{}});let tab='list';let CF='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>$(id).classList.add('on'),hide=id=>$(id).classList.remove('on');
+function age(b){if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return isNaN(a)||a<0?'':a}
+function fmt(b){if(!b)return'';const d=new Date(b);return isNaN(d)?b:d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})}
+function av(p,n){return p?`<img class="av" src="${p}" alt="">`:`<div class="av">${esc((n||'?').trim()[0]||'?')}</div>`}
+function apply(){const r=document.documentElement;r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.fs+'px');r.style.setProperty('--r',S.r+'px');
+if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
+$('ttl').textContent=S.title;document.title=S.title;LS.set('sd_settings',S)}
+function render(){if(tab==='att')return renderAtt();syncCls();const L=filt();
+$('cnt').textContent=L.length+' مخدوم';
+if(!L.length){$('out').innerHTML='<div class="empty">'+(D.length?'لا توجد نتائج':'لا يوجد مخدومين بعد. اضغط «إضافة مخدوم» للبدء.')+'</div>';return}
+const c=S.cols;
+if(S.view==='cards'){$('out').innerHTML='<div class="grid">'+L.map(x=>`<div class="card">${c.photo?av(x.photo,x.name):''}<h3>${esc(x.name)} <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button></h3>
+${c.age&&x.birth?`<p>السن: ${age(x.birth)} سنة</p>`:''}${c.birth&&x.birth?`<p>🎂 ${fmt(x.birth)}</p>`:''}${c.phone&&x.phone?`<p>📞 <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></p>`:''}${c.cls&&x.cls?`<p>📚 ${esc(x.cls)}</p>`:''}${c.school&&x.school?`<p>🏫 ${esc(x.school)}</p>`:''}
+<div class="acts"><button onclick="openForm('${x.id}')">تعديل</button><button class="danger" onclick="del('${x.id}')">حذف</button></div></div>`).join('')+'</div>';return}
+let h='<div class="tw"><table><thead><tr>'+(c.photo?'<th></th>':'')+'<th>الاسم</th>'+['cls','age','birth','phone','school'].filter(k=>c[k]).map(k=>`<th>${COLN[k]}</th>`).join('')+'<th></th></tr></thead><tbody>';
+h+=L.map(x=>'<tr>'+(c.photo?`<td>${av(x.photo,x.name)}</td>`:'')+`<td><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button></td>`+(c.cls?`<td>${esc(x.cls)}</td>`:'')+(c.age?`<td>${age(x.birth)}</td>`:'')+(c.birth?`<td>${fmt(x.birth)}</td>`:'')+(c.phone?`<td><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td>`:'')+(c.school?`<td>${esc(x.school)}</td>`:'')+
+`<td><button onclick="openForm('${x.id}')">تعديل</button> <button class="danger" onclick="del('${x.id}')">حذف</button></td></tr>`).join('');
+$('out').innerHTML=h+'</tbody></table></div>'}
+const p2=n=>String(n).padStart(2,'0');
+function sunday(){const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function sd(d){return new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
+function addDate(){const v=$('nd').value;if(!v)return;if(A.dates.includes(v)){toast('اليوم ده مضاف بالفعل');return}A.dates.push(v);A.dates.sort();LS.set('sd_att',A);renderAtt()}
+function delDate(d){ask('حذف يوم '+sd(d)+' وكل بياناته؟',()=>{A.dates=A.dates.filter(x=>x!==d);delete A.marks[d];LS.set('sd_att',A);renderAtt()})}
+function mark(d,id){const m=A.marks[d]=A.marks[d]||{};const v=m[id];if(v===undefined)m[id]=1;else if(v===1)m[id]=0;else delete m[id];LS.set('sd_att',A);renderAtt()}
+function renderAtt(){
+const old=document.querySelector('.tw'),sl=old?old.scrollLeft:0;
+syncCls();const L=filt();
+$('cnt').textContent=L.length+' مخدوم';
+const dt=A.dates;
+let h='<h2 style="margin:0 0 10px;font-size:1.15em">'+(CF==='__none'?'بدون فصل':CF?'📚 '+esc(CF):'كل الفصول')+'</h2><div class="row" style="margin-bottom:10px"><input type="date" id="nd" value="'+sunday()+'" style="width:auto"><button class="primary" onclick="addDate()">+ إضافة يوم</button>'+(dt.length?'<select style="width:auto" onchange="if(this.value)delDate(this.value)"><option value="">🗑 حذف يوم…</option>'+dt.map(d=>'<option value="'+d+'">'+sd(d)+'</option>').join('')+'</select><button onclick="clearDates()">🗑 مسح كل الأيام</button>':'')+'<span style="color:var(--muted);font-size:.85em">اضغط على الخانة: ✓ حاضر ← ✗ غائب ← فاضي</span></div>';
+if(!L.length){$('out').innerHTML=h+'<div class="empty">'+(D.length?'لا توجد نتائج':'أضف مخدومين وهيظهروا هنا تلقائي')+'</div>';return}
+h+='<div class="tw"><table><thead><tr><th class="stk">الاسم</th>'+dt.map(d=>`<th style="text-align:center" title="${d}">${sd(d)}<br><button class="x" onclick="delDate('${d}')">✕</button></th>`).join('')+'<th>حضور</th><th>غياب</th></tr></thead><tbody>';
+h+=L.map(x=>{let pr=0,ab=0;const cells=dt.map(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++;return `<td class="mk${v===undefined?'':' m'+v}" onclick="mark('${d}','${x.id}')">${v===1?'✓':v===0?'✗':''}</td>`}).join('');return `<tr><td class="stk"><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button>${!CF&&x.cls?`<br><small style="color:var(--muted)">${esc(x.cls)}</small>`:''}</td>${cells}<td style="text-align:center">${pr}</td><td style="text-align:center;color:#d33">${ab}</td></tr>`}).join('');
+h+='</tbody><tfoot><tr><td class="stk">الحاضرين</td>'+dt.map(d=>`<td>${L.filter(x=>(A.marks[d]||{})[x.id]===1).length}</td>`).join('')+'<td></td><td></td></tr></tfoot></table></div>';
+$('out').innerHTML=h;const nw=document.querySelector('.tw');if(nw)nw.scrollLeft=sl}
+function filt(){const q=$('q').value.trim().toLowerCase();return D.filter(x=>(!CF||(CF==='__none'?!x.cls:x.cls===CF))&&(!q||[x.name,x.school,x.phone,x.cls].join(' ').toLowerCase().includes(q)))}
+function classes(){return [...new Set(D.map(x=>x.cls).filter(Boolean))].sort()}
+function syncCls(){const cs=classes();if(CF&&CF!=='__none'&&!cs.includes(CF))CF='';$('cf').innerHTML='<option value="">كل الفصول</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__none">بدون فصل</option>';$('cf').value=CF;$('cls').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('')}
+function clearDates(){ask('مسح كل الأيام وبيانات الحضور؟',()=>{A={dates:[],marks:{}};LS.set('sd_att',A);renderAtt()})}
+function showInfo(id){const x=D.find(d=>d.id===id);if(!x)return;
+let pr=0,ab=0;A.dates.forEach(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++});
+const row=(l,v)=>v?`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${l}</span><b>${v}</b></div>`:'';
+$('infoBody').innerHTML=`<div style="text-align:center">${av(x.photo,x.name).replace('class="av"','class="av" style="width:96px;height:96px;margin:0 auto 8px;font-size:2em"')}<h2 style="margin:0 0 8px">${esc(x.name)}</h2></div>`+row('الفصل',esc(x.cls))+row('السن',x.birth?age(x.birth)+' سنة':'')+row('تاريخ الميلاد',fmt(x.birth))+row('التليفون',x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:'')+row('المدرسة',esc(x.school))+row('حضور / غياب',A.dates.length?pr+' / '+ab:'')+`<div class="row end"><button class="primary" onclick="hide('info');openForm('${x.id}')">تعديل</button><button onclick="hide('info')">إغلاق</button></div>`;show('info')}
+let _t;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(_t);_t=setTimeout(()=>t.style.opacity=0,2600)}
+function ask(msg,fn){$('cfmMsg').textContent=msg;$('cfmOk').onclick=()=>{hide('cfm');fn()};show('cfm')}
+function setPv(){$('pv').innerHTML=photo?`<img class="av" id="pvi" src="${photo}" style="width:70px;height:70px">`:'👤';$('rm').style.display=photo?'':'none'}
+function openForm(id){editId=id||null;const x=D.find(d=>d.id===id)||{};$('fh').textContent=id?'تعديل بيانات مخدوم':'إضافة مخدوم';
+$('fn').value=x.name||'';$('fb').value=x.birth||'';$('fp').value=x.phone||'';$('fs').value=x.school||'';$('fc').value=x.cls||'';$('ff').value='';photo=x.photo||'';setPv();show('form')}
+function rmPhoto(){photo='';$('ff').value='';setPv()}
+$('ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=240,s=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',.8);setPv()};im.src=fr.result};fr.readAsDataURL(f)};
+function save(){const name=$('fn').value.trim().replace(/\s+/g,' ');
+if(name.split(' ').length<3){toast('من فضلك اكتب الاسم ثلاثي');$('fn').focus();return}
+const o={name,birth:$('fb').value,phone:$('fp').value.trim(),school:$('fs').value.trim(),cls:$('fc').value.trim(),photo};
+if(editId){const i=D.findIndex(d=>d.id===editId);D[i]=Object.assign(D[i],o)}else D.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},o));
+LS.set('sd_data',D);hide('form');render()}
+function del(id){const x=D.find(d=>d.id===id);ask('حذف '+x.name+'؟',()=>{D=D.filter(d=>d.id!==id);LS.set('sd_data',D);render()})}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({data:D,att:A,settings:S})],{type:'application/json'}));a.download='sunday-school-backup.json';a.click()}
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);if(!Array.isArray(j.data))throw 0;ask('سيتم استبدال البيانات الحالية. متابعة؟',()=>{D=j.data;LS.set('sd_data',D);A=j.att||{dates:[],marks:{}};LS.set('sd_att',A);if(j.settings){S=Object.assign({},DEF,j.settings);S.cols=Object.assign({},DEF.cols,S.cols)}syncSet();apply();render()})}catch(x){toast('ملف غير صالح')}};fr.readAsText(f);e.target.value=''};
+function seg(id,key){[...$(id).children].forEach(b=>{b.classList.toggle('on',b.dataset.v===String(S[key]));b.onclick=()=>{S[key]=b.dataset.v;apply();syncSet();render()}})}
+function syncSet(){$('s_t').value=S.title;$('s_c').value=S.accent;$('s_f').value=S.fs;$('s_r').value=S.r;seg('s_th','theme');seg('s_v','view');
+$('s_cols').innerHTML=Object.keys(COLN).map(k=>`<label class="chk"><input type="checkbox" data-k="${k}" ${S.cols[k]?'checked':''}> ${COLN[k]}</label>`).join('');
+$('s_cols').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.cols[i.dataset.k]=i.checked?1:0;apply();render()})}
+$('s_t').oninput=e=>{S.title=e.target.value||DEF.title;apply()};
+$('s_c').oninput=e=>{S.accent=e.target.value;apply()};
+$('s_f').oninput=e=>{S.fs=+e.target.value;apply()};
+$('s_r').oninput=e=>{S.r=+e.target.value;apply()};
+function resetSet(){S=JSON.parse(JSON.stringify(DEF));apply();syncSet();render()}
+$('q').oninput=render;
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelector('#tabs button').classList.add('on');
+$('cf').onchange=e=>{CF=e.target.value;render()};
+$('ttl').oninput=e=>{S.title=e.target.textContent.trim()||DEF.title;document.title=S.title;LS.set('sd_settings',S);$('s_t').value=S.title};
+$('ttl').onblur=()=>{$('ttl').textContent=S.title};
+$('ttl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+$('ttl').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s+/g,' '))};
+apply();syncSet();render();
+</script>
+</body>
+</html>
