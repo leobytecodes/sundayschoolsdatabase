@@ -84,6 +84,7 @@ tfoot td{color:var(--muted);font-size:.85em;text-align:center}
   <label>تاريخ الميلاد</label><input id="fb" type="date">
   <label>رقم التليفون</label><input id="fp" type="tel" inputmode="tel">
   <label>المدرسة</label><input id="fs" placeholder="اسم المدرسة">
+  <label>العنوان</label><input id="fa" placeholder="العنوان بالتفصيل">
   <label>الصف الدراسي</label><input id="fc" list="cls" placeholder="مثال: تانية ابتدائي"><datalist id="cls"></datalist>
   <label>الصورة (اختياري)</label>
   <div class="row"><div class="av" id="pv">👤</div><input type="file" id="ff" accept="image/*" style="flex:1"><button id="rm" onclick="rmPhoto()" type="button">إزالة</button></div>
@@ -113,8 +114,8 @@ tfoot td{color:var(--muted);font-size:.85em;text-align:center}
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('مساحة التخزين ممتلئة، جرّب صور أصغر أو احفظ نسخة احتياطية.')}}};
-const DEF={title:'مدارس الأحد',accent:'#2f6fed',theme:'auto',view:'table',fs:16,r:12,cols:{photo:1,cls:1,age:1,birth:1,phone:1,school:1}};
-const COLN={photo:'الصورة',cls:'الصف الدراسي',age:'السن',birth:'تاريخ الميلاد',phone:'التليفون',school:'المدرسة'};
+const DEF={title:'مدارس الأحد',accent:'#2f6fed',theme:'auto',view:'table',fs:16,r:12,cols:{photo:1,cls:1,age:1,birth:1,phone:1,school:1,addr:1}};
+const COLN={photo:'الصورة',cls:'الصف الدراسي',age:'السن',birth:'تاريخ الميلاد',phone:'التليفون',school:'المدرسة',addr:'العنوان'};
 let S=Object.assign({},DEF,LS.get('sd_settings',{}));S.cols=Object.assign({},DEF.cols,S.cols);
 let D=LS.get('sd_data',[]);let editId=null,photo='';let A=LS.get('sd_att',{dates:[],marks:{}});let tab='list';let CF='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,10 +131,10 @@ $('cnt').textContent=L.length+' مخدوم';
 if(!L.length){$('out').innerHTML='<div class="empty">'+(D.length?'لا توجد نتائج':'لا يوجد مخدومين بعد. اضغط «إضافة مخدوم» للبدء.')+'</div>';return}
 const c=S.cols;
 if(S.view==='cards'){$('out').innerHTML='<div class="grid">'+L.map(x=>`<div class="card">${c.photo?av(x.photo,x.name):''}<h3>${esc(x.name)} <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button></h3>
-${c.age&&x.birth?`<p>السن: ${age(x.birth)} سنة</p>`:''}${c.birth&&x.birth?`<p>🎂 ${fmt(x.birth)}</p>`:''}${c.phone&&x.phone?`<p>📞 <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></p>`:''}${c.cls&&x.cls?`<p>📚 ${esc(x.cls)}</p>`:''}${c.school&&x.school?`<p>🏫 ${esc(x.school)}</p>`:''}
+${c.age&&x.birth?`<p>السن: ${age(x.birth)} سنة</p>`:''}${c.birth&&x.birth?`<p>🎂 ${fmt(x.birth)}</p>`:''}${c.phone&&x.phone?`<p>📞 <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></p>`:''}${c.cls&&x.cls?`<p>📚 ${esc(x.cls)}</p>`:''}${c.school&&x.school?`<p>🏫 ${esc(x.school)}</p>`:''}${c.addr&&x.addr?`<p>📍 ${esc(x.addr)}</p>`:''}
 <div class="acts"><button onclick="openForm('${x.id}')">تعديل</button><button class="danger" onclick="del('${x.id}')">حذف</button></div></div>`).join('')+'</div>';return}
-let h='<div class="tw"><table><thead><tr>'+(c.photo?'<th></th>':'')+'<th>الاسم</th>'+['cls','age','birth','phone','school'].filter(k=>c[k]).map(k=>`<th>${COLN[k]}</th>`).join('')+'<th></th></tr></thead><tbody>';
-h+=L.map(x=>'<tr>'+(c.photo?`<td>${av(x.photo,x.name)}</td>`:'')+`<td><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button></td>`+(c.cls?`<td>${esc(x.cls)}</td>`:'')+(c.age?`<td>${age(x.birth)}</td>`:'')+(c.birth?`<td>${fmt(x.birth)}</td>`:'')+(c.phone?`<td><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td>`:'')+(c.school?`<td>${esc(x.school)}</td>`:'')+
+let h='<div class="tw"><table><thead><tr>'+(c.photo?'<th></th>':'')+'<th>الاسم</th>'+['cls','age','birth','phone','school','addr'].filter(k=>c[k]).map(k=>`<th>${COLN[k]}</th>`).join('')+'<th></th></tr></thead><tbody>';
+h+=L.map(x=>'<tr>'+(c.photo?`<td>${av(x.photo,x.name)}</td>`:'')+`<td><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button></td>`+(c.cls?`<td>${esc(x.cls)}</td>`:'')+(c.age?`<td>${age(x.birth)}</td>`:'')+(c.birth?`<td>${fmt(x.birth)}</td>`:'')+(c.phone?`<td><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td>`:'')+(c.school?`<td>${esc(x.school)}</td>`:'')+(c.addr?`<td>${esc(x.addr)}</td>`:'')+
 `<td><button onclick="openForm('${x.id}')">تعديل</button> <button class="danger" onclick="del('${x.id}')">حذف</button></td></tr>`).join('');
 $('out').innerHTML=h+'</tbody></table></div>'}
 const p2=n=>String(n).padStart(2,'0');
@@ -153,24 +154,24 @@ h+='<div class="tw"><table><thead><tr><th class="stk">الاسم</th>'+dt.map(d=
 h+=L.map(x=>{let pr=0,ab=0;const cells=dt.map(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++;return `<td class="mk${v===undefined?'':' m'+v}" onclick="mark('${d}','${x.id}')">${v===1?'✓':v===0?'✗':''}</td>`}).join('');return `<tr><td class="stk"><b>${esc(x.name)}</b> <button class="ib" onclick="showInfo('${x.id}')" title="البيانات">i</button>${!CF&&x.cls?`<br><small style="color:var(--muted)">${esc(x.cls)}</small>`:''}</td>${cells}<td style="text-align:center">${pr}</td><td style="text-align:center;color:#d33">${ab}</td></tr>`}).join('');
 h+='</tbody><tfoot><tr><td class="stk">الحاضرين</td>'+dt.map(d=>`<td>${L.filter(x=>(A.marks[d]||{})[x.id]===1).length}</td>`).join('')+'<td></td><td></td></tr></tfoot></table></div>';
 $('out').innerHTML=h;const nw=document.querySelector('.tw');if(nw)nw.scrollLeft=sl}
-function filt(){const q=$('q').value.trim().toLowerCase();return D.filter(x=>(!CF||(CF==='__none'?!x.cls:x.cls===CF))&&(!q||[x.name,x.school,x.phone,x.cls].join(' ').toLowerCase().includes(q)))}
+function filt(){const q=$('q').value.trim().toLowerCase();return D.filter(x=>(!CF||(CF==='__none'?!x.cls:x.cls===CF))&&(!q||[x.name,x.school,x.phone,x.cls,x.addr].join(' ').toLowerCase().includes(q)))}
 function classes(){return [...new Set(D.map(x=>x.cls).filter(Boolean))].sort()}
 function syncCls(){const cs=classes();if(CF&&CF!=='__none'&&!cs.includes(CF))CF='';$('cf').innerHTML='<option value="">الجميع</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__none">بدون صف دراسي</option>';$('cf').value=CF;$('cls').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('')}
 function clearDates(){ask('مسح كل الأيام وبيانات الحضور؟',()=>{A={dates:[],marks:{}};LS.set('sd_att',A);renderAtt()})}
 function showInfo(id){const x=D.find(d=>d.id===id);if(!x)return;
 let pr=0,ab=0;A.dates.forEach(d=>{const v=(A.marks[d]||{})[x.id];if(v===1)pr++;else if(v===0)ab++});
 const row=(l,v)=>v?`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${l}</span><b>${v}</b></div>`:'';
-$('infoBody').innerHTML=`<div style="text-align:center">${av(x.photo,x.name).replace('class="av"','class="av" style="width:96px;height:96px;margin:0 auto 8px;font-size:2em"')}<h2 style="margin:0 0 8px">${esc(x.name)}</h2></div>`+row('الصف الدراسي',esc(x.cls))+row('السن',x.birth?age(x.birth)+' سنة':'')+row('تاريخ الميلاد',fmt(x.birth))+row('التليفون',x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:'')+row('المدرسة',esc(x.school))+row('حضور / غياب',A.dates.length?pr+' / '+ab:'')+`<div class="row end"><button class="primary" onclick="hide('info');openForm('${x.id}')">تعديل</button><button onclick="hide('info')">إغلاق</button></div>`;show('info')}
+$('infoBody').innerHTML=`<div style="text-align:center">${av(x.photo,x.name).replace('class="av"','class="av" style="width:96px;height:96px;margin:0 auto 8px;font-size:2em"')}<h2 style="margin:0 0 8px">${esc(x.name)}</h2></div>`+row('الصف الدراسي',esc(x.cls))+row('السن',x.birth?age(x.birth)+' سنة':'')+row('تاريخ الميلاد',fmt(x.birth))+row('التليفون',x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:'')+row('المدرسة',esc(x.school))+row('العنوان',esc(x.addr))+row('حضور / غياب',A.dates.length?pr+' / '+ab:'')+`<div class="row end"><button class="primary" onclick="hide('info');openForm('${x.id}')">تعديل</button><button onclick="hide('info')">إغلاق</button></div>`;show('info')}
 let _t;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(_t);_t=setTimeout(()=>t.style.opacity=0,2600)}
 function ask(msg,fn){$('cfmMsg').textContent=msg;$('cfmOk').onclick=()=>{hide('cfm');fn()};show('cfm')}
 function setPv(){$('pv').innerHTML=photo?`<img class="av" id="pvi" src="${photo}" style="width:70px;height:70px">`:'👤';$('rm').style.display=photo?'':'none'}
 function openForm(id){editId=id||null;const x=D.find(d=>d.id===id)||{};$('fh').textContent=id?'تعديل بيانات مخدوم':'إضافة مخدوم';
-$('fn').value=x.name||'';$('fb').value=x.birth||'';$('fp').value=x.phone||'';$('fs').value=x.school||'';$('fc').value=x.cls||'';$('ff').value='';photo=x.photo||'';setPv();show('form')}
+$('fn').value=x.name||'';$('fb').value=x.birth||'';$('fp').value=x.phone||'';$('fs').value=x.school||'';$('fc').value=x.cls||'';$('fa').value=x.addr||'';$('ff').value='';photo=x.photo||'';setPv();show('form')}
 function rmPhoto(){photo='';$('ff').value='';setPv()}
 $('ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=240,s=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',.8);setPv()};im.src=fr.result};fr.readAsDataURL(f)};
 function save(){const name=$('fn').value.trim().replace(/\s+/g,' ');
 if(name.split(' ').length<3){toast('من فضلك اكتب الاسم ثلاثي');$('fn').focus();return}
-const o={name,birth:$('fb').value,phone:$('fp').value.trim(),school:$('fs').value.trim(),cls:$('fc').value.trim(),photo};
+const o={name,birth:$('fb').value,phone:$('fp').value.trim(),school:$('fs').value.trim(),cls:$('fc').value.trim(),addr:$('fa').value.trim(),photo};
 if(editId){const i=D.findIndex(d=>d.id===editId);D[i]=Object.assign(D[i],o)}else D.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},o));
 LS.set('sd_data',D);hide('form');render()}
 function del(id){const x=D.find(d=>d.id===id);ask('حذف '+x.name+'؟',()=>{D=D.filter(d=>d.id!==id);LS.set('sd_data',D);render()})}
